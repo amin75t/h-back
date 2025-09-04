@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - Smart Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="display-4 mb-3">Contact Us</h1>
+                <p class="lead text-muted">We're here to help and answer any questions you might have</p>
+            </div>
+            
+            <div class="card mb-5 border-0 shadow-sm hover-shadow">
+                <div class="card-body p-5">
+                    <div class="row">
+                        <div class="col-lg-8 mx-auto">
+                            <h2 class="h3 mb-4 text-center">Get in Touch</h2>
+                            <p class="text-center mb-4">
+                                Have a question, suggestion, or need assistance? We're here to help! Fill out the form below 
+                                and our team will get back to you as soon as possible.
+                            </p>
+                            
+                            <form method="post" class="needs-validation" novalidate>
+                                {% csrf_token %}
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="name" class="form-label">Name</label>
+                                        <input type="text" class="form-control form-control-lg" id="name" name="name" required>
+                                        <div class="invalid-feedback">Please enter your name.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control form-control-lg" id="email" name="email" required>
+                                        <div class="invalid-feedback">Please enter a valid email address.</div>
+                                    </div>
+                                    
+                                    <div class="col-12">
+                                        <label for="subject" class="form-label">Subject</label>
+                                        <input type="text" class="form-control form-control-lg" id="subject" name="subject" required>
+                                        <div class="invalid-feedback">Please enter a subject.</div>
+                                    </div>
+                                    
+                                    <div class="col-12">
+                                        <label for="message" class="form-label">Message</label>
+                                        <textarea class="form-control form-control-lg" id="message" name="message" rows="5" required></textarea>
+                                        <div class="invalid-feedback">Please enter your message.</div>
+                                    </div>
+                                    
+                                    <div class="col-12 text-center">
+                                        <button type="submit" class="btn btn-primary btn-lg px-5">Send Message</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm hover-shadow">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-geo-alt text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                            <h3 class="h5 mb-3">Our Location</h3>
+                            <p class="card-text mb-0">
+                                123 Job Street<br>
+                                Career City, JB 12345<br>
+                                United States
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm hover-shadow">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-envelope text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                            <h3 class="h5 mb-3">Email Us</h3>
+                            <p class="card-text mb-0">
+                                <a href="mailto:info@jobportal.com" class="text-decoration-none">info@jobportal.com</a><br>
+                                <a href="mailto:support@jobportal.com" class="text-decoration-none">support@jobportal.com</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm hover-shadow">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-telephone text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                            <h3 class="h5 mb-3">Call Us</h3>
+                            <p class="card-text mb-0">
+                                +1 (555) 123-4567<br>
+                                Mon-Fri, 9am-5pm
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <h2 class="h3 mb-4 text-center">Frequently Asked Questions</h2>
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item border-0 mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    How do I create an account?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body bg-light">
+                                    Click on the "Register" button in the top navigation bar and follow the simple registration process. 
+                                    You'll need to provide some basic information and verify your email address.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0 mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    How do I post a job?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body bg-light">
+                                    First, create an employer account. Once logged in, go to your dashboard and click on "Post a Job". 
+                                    Fill out the job details form and submit. Your job posting will be reviewed and published within 24 hours.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    How do I apply for a job?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body bg-light">
+                                    Browse through available jobs and click on the ones that interest you. Click the "Apply Now" button 
+                                    on the job details page. You'll need to upload your resume and provide some additional information.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-shadow {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+.accordion-button:not(.collapsed) {
+    background-color: var(--primary-red);
+    color: white;
+}
+.accordion-button:focus {
+    box-shadow: none;
+    border-color: rgba(0,0,0,.125);
+}
+</style>
+
+<script>
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %} 

@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - Smart Job Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h1 class="card-title mb-0">{{ job.title }}</h1>
+                        <span class="badge {% if job.job_type == 'full_time' %}bg-primary{% elif job.job_type == 'part_time' %}bg-success{% elif job.job_type == 'contract' %}bg-warning{% else %}bg-info{% endif %}">
+                            {{ job.get_job_type_display }}
+                        </span>
+                    </div>
+                    <h5 class="card-subtitle mb-3 text-muted">{{ job.company }} • {{ job.location }}</h5>
+                    
+                    <div class="mb-4">
+                        <span class="badge bg-secondary me-2">{{ job.get_experience_level_display }}</span>
+                        <span class="text-muted">Posted {{ job.created_at|date:"F j, Y" }}</span>
+                    </div>
+                    
+                    <h5>Job Description</h5>
+                    <div class="mb-4">
+                        {{ job.description|linebreaks }}
+                    </div>
+                    
+                    <h5>Requirements</h5>
+                    <div class="mb-4">
+                        {{ job.requirements|linebreaks }}
+                    </div>
+                    
+                    {% if job.salary_min or job.salary_max %}
+                        <h5>Salary Range</h5>
+                        <div class="mb-4">
+                            {% if job.salary_min and job.salary_max %}
+                                ${{ job.salary_min|floatformat:0 }} - ${{ job.salary_max|floatformat:0 }}
+                            {% elif job.salary_min %}
+                                From ${{ job.salary_min|floatformat:0 }}
+                            {% elif job.salary_max %}
+                                Up to ${{ job.salary_max|floatformat:0 }}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if user.is_authenticated and user.is_seeker %}
+                {% if has_applied %}
+                    <div class="alert alert-success">
+                        <h5>Application Submitted</h5>
+                        <p>You have already applied for this job. You can check the status of your application in your dashboard.</p>
+                        <a href="{% url 'dashboard:seeker_applications' %}" class="btn btn-outline-primary">View My Applications</a>
+                    </div>
+                {% else %}
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Apply for this Job</h4>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'jobs:job_apply' job.id %}" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <div class="mb-3">
+                                    <label for="{{ application_form.resume.id_for_label }}" class="form-label">Resume (PDF or Word) <span class="text-danger">*</span></label>
+                                    {{ application_form.resume }}
+                                    {% if application_form.resume.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in application_form.resume.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Max file size: 5MB. Accepted formats: PDF, DOC, DOCX</small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ application_form.cover_letter.id_for_label }}" class="form-label">Cover Letter</label>
+                                    {{ application_form.cover_letter }}
+                                    {% if application_form.cover_letter.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in application_form.cover_letter.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Explain why you're a good fit for this role</small>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            {% elif not user.is_authenticated %}
+                <div class="alert alert-info">
+                    <h5>Want to Apply?</h5>
+                    <p>You need to log in or create an account to apply for this job.</p>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary">Login</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary">Register</a>
+                    </div>
+                </div>
+            {% elif user.is_employer %}
+                <div class="alert alert-info">
+                    <p>You are logged in as an employer. Only job seekers can apply for jobs.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">About the Company</h5>
+                </div>
+                <div class="card-body">
+                    <h5>{{ job.company }}</h5>
+                    <p class="mb-3"><i class="bi bi-geo-alt"></i> {{ job.location }}</p>
+                    
+                    {% if job.employer.company_website %}
+                        <a href="{{ job.employer.company_website }}" target="_blank" class="btn btn-outline-primary btn-sm mb-3">
+                            <i class="bi bi-globe"></i> Visit Website
+                        </a>
+                    {% endif %}
+                    
+                    {% if job.employer.company_description %}
+                        <p>{{ job.employer.company_description|truncatewords:50 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Similar Jobs</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <span class="text-muted">Similar jobs will appear here</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

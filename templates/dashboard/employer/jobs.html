@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Posted Jobs{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>My Posted Jobs</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Post New Job
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if jobs %}
+        <div class="row">
+            {% for job in jobs %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">{{ job.title }}</h5>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-{{ job.admin_status }} me-2">
+                                        {{ job.get_admin_status_display }}
+                                    </span>
+                                    {% if job.admin_status == 'approved' %}
+                                        <form method="post" action="{% url 'dashboard:update_job_status' job.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
+                                                <option value="active" {% if job.is_active %}selected{% endif %}>Active</option>
+                                                <option value="filled" {% if not job.is_active %}selected{% endif %}>Position Filled</option>
+                                                <option value="closed">Closed</option>
+                                                <option value="draft">Draft</option>
+                                            </select>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <h6 class="card-subtitle mb-2 text-muted">{{ job.company }}</h6>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ job.location }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-currency-dollar"></i> 
+                                    {{ job.salary_min|default:"Not specified" }} - {{ job.salary_max|default:"Not specified" }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-briefcase"></i> {{ job.get_job_type_display }}
+                                </small>
+                                <small class="text-muted ms-2">
+                                    <i class="bi bi-person"></i> {{ job.get_experience_level_display }}
+                                </small>
+                            </div>
+
+                            {% if job.admin_status == 'rejected' and job.admin_feedback %}
+                                <div class="mb-3">
+                                    <h6>Admin Feedback:</h6>
+                                    <div class="alert alert-warning">
+                                        {{ job.admin_feedback }}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Posted: {{ job.created_at|date:"M d, Y" }}
+                                </small>
+                                <div class="btn-group">
+                                    <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    {% if job.can_edit %}
+                                        <a href="{% url 'jobs:job_edit' job.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1" aria-label="First">
+                                <span aria-hidden="true">&laquo;&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                <span aria-hidden="true">&raquo;&raquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <h4 class="text-muted">No jobs posted yet</h4>
+            <p class="text-muted">Start posting jobs to find the perfect candidates!</p>
+            <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Post New Job
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

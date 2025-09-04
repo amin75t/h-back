@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>My Applications</h2>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if applications %}
+        <div class="row">
+            {% for application in applications %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">{{ application.job.title }}</h5>
+                                <span class="badge bg-{{ application.status }}">
+                                    {{ application.get_status_display }}
+                                </span>
+                            </div>
+                            
+                            <h6 class="card-subtitle mb-2 text-muted">{{ application.job.company }}</h6>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ application.job.location }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-currency-dollar"></i> 
+                                    {{ application.job.salary_min|default:"Not specified" }} - {{ application.job.salary_max|default:"Not specified" }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-briefcase"></i> {{ application.job.get_job_type_display }}
+                                </small>
+                                <small class="text-muted ms-2">
+                                    <i class="bi bi-person"></i> {{ application.job.get_experience_level_display }}
+                                </small>
+                            </div>
+
+                            {% if application.cover_letter %}
+                                <div class="mb-3">
+                                    <h6>Cover Letter:</h6>
+                                    <p class="card-text">{{ application.cover_letter|truncatewords:30 }}</p>
+                                </div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <h6>Resume:</h6>
+                                {% if application.resume %}
+                                    <a href="{{ application.resume.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="bi bi-file-earmark-text"></i> View Resume
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">No resume uploaded</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Applied: {{ application.created_at|date:"M d, Y" }}
+                                </small>
+                                <a href="{% url 'jobs:job_detail' application.job.pk %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i> View Job
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1" aria-label="First">
+                                <span aria-hidden="true">&laquo;&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                <span aria-hidden="true">&raquo;&raquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <h4 class="text-muted">No applications yet</h4>
+            <p class="text-muted">Start applying for jobs to see them here!</p>
+            <a href="{% url 'jobs:job_list' %}" class="btn btn-primary">
+                <i class="bi bi-search"></i> Browse Jobs
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

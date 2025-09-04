@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Job Applications{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Job Applications</h2>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if applications %}
+        <div class="row">
+            {% for application in applications %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">{{ application.job.title }}</h5>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-{{ application.admin_status }} me-2">
+                                        {{ application.get_admin_status_display }}
+                                    </span>
+                                    {% if application.admin_status == 'pending' %}
+                                        <form method="post" action="{% url 'dashboard:update_application_status' application.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
+                                                <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Pending</option>
+                                                <option value="reviewed" {% if application.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                                                <option value="shortlisted" {% if application.status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                                                <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                                <option value="hired" {% if application.status == 'hired' %}selected{% endif %}>Hired</option>
+                                            </select>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                Applicant: {{ application.applicant.get_full_name|default:application.applicant.username }}
+                            </h6>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-envelope"></i> {{ application.applicant.email }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ application.job.location }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-currency-dollar"></i> 
+                                    {{ application.job.salary_min|default:"Not specified" }} - {{ application.job.salary_max|default:"Not specified" }}
+                                </small>
+                            </div>
+
+                            {% if application.cover_letter %}
+                                <div class="mb-3">
+                                    <h6>Cover Letter:</h6>
+                                    <p class="card-text">{{ application.cover_letter|truncatewords:30 }}</p>
+                                </div>
+                            {% endif %}
+
+                            {% if application.admin_status == 'rejected' and application.admin_feedback %}
+                                <div class="mb-3">
+                                    <h6>Admin Feedback:</h6>
+                                    <div class="alert alert-warning">
+                                        {{ application.admin_feedback }}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <h6>Resume:</h6>
+                                {% if application.resume %}
+                                    <a href="{{ application.resume.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="bi bi-file-earmark-text"></i> View Resume
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">No resume uploaded</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Applied: {{ application.created_at|date:"M d, Y" }}
+                                </small>
+                                <div class="btn-group">
+                                    <a href="{% url 'jobs:job_detail' application.job.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye"></i> View Job
+                                    </a>
+                                    <a href="{% url 'dashboard:employer_profile' %}" class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-person"></i> View Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1" aria-label="First">
+                                <span aria-hidden="true">&laquo;&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                <span aria-hidden="true">&raquo;&raquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <h4 class="text-muted">No applications received yet</h4>
+            <p class="text-muted">Applications for your job postings will appear here.</p>
+            <a href="{% url 'dashboard:employer_jobs' %}" class="btn btn-primary">
+                <i class="bi bi-briefcase"></i> View My Jobs
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

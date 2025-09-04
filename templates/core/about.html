@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Smart Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="display-4 mb-3">About Us</h1>
+                <p class="lead text-muted">Connecting talent with opportunity since 2024</p>
+            </div>
+            
+            <div class="card mb-5 border-0 shadow-sm hover-shadow">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="card-title h3 mb-4">Our Mission</h2>
+                            <p class="card-text lead">
+                                At Smart Job Portal, we're dedicated to connecting talented professionals with their dream careers. 
+                                Our platform bridges the gap between employers and job seekers, creating meaningful opportunities 
+                                for growth and success.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="bi bi-bullseye text-primary" style="font-size: 5rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-5 border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <h2 class="card-title h3 mb-4 text-center">What We Offer</h2>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-light hover-shadow">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="bi bi-person-badge text-primary fs-1 me-3"></i>
+                                        <h3 class="card-title h5 mb-0">For Job Seekers</h3>
+                                    </div>
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Advanced job search</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Personalized job alerts</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Resume building tools</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Career resources</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-light hover-shadow">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="bi bi-building text-primary fs-1 me-3"></i>
+                                        <h3 class="card-title h5 mb-0">For Employers</h3>
+                                    </div>
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Post unlimited jobs</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Access to talent pool</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Company profile</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Analytics dashboard</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-5 border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <h2 class="card-title h3 mb-4 text-center">Our Values</h2>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 bg-light hover-shadow">
+                                <div class="card-body p-4 text-center">
+                                    <i class="bi bi-people-fill text-primary mb-3" style="font-size: 3rem;"></i>
+                                    <h3 class="h5 mb-3">Inclusivity</h3>
+                                    <p class="card-text mb-0">Creating equal opportunities for all</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 bg-light hover-shadow">
+                                <div class="card-body p-4 text-center">
+                                    <i class="bi bi-shield-check text-primary mb-3" style="font-size: 3rem;"></i>
+                                    <h3 class="h5 mb-3">Trust</h3>
+                                    <p class="card-text mb-0">Building reliable connections</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 bg-light hover-shadow">
+                                <div class="card-body p-4 text-center">
+                                    <i class="bi bi-graph-up-arrow text-primary mb-3" style="font-size: 3rem;"></i>
+                                    <h3 class="h5 mb-3">Growth</h3>
+                                    <p class="card-text mb-0">Supporting career advancement</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body p-5 text-center">
+                    <h2 class="h3 mb-4">Join Our Team</h2>
+                    <p class="lead mb-4">
+                        We're always looking for talented individuals to join our team. If you're passionate about 
+                        helping others find their dream careers, we'd love to hear from you.
+                    </p>
+                    <a href="{% url 'core:contact' %}" class="btn btn-light btn-lg px-5">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-shadow {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %} 

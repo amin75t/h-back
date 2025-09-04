@@ -1,0 +1,12 @@
+Hello {{ user.first_name }},
+
+Thank you for registering with Smart Job Portal. To activate your account, please click on the link below:
+
+http://{{ domain }}{% url 'accounts:verify_email' uidb64=uid token=token %}
+
+This link will expire in 24 hours.
+
+If you did not create an account, please ignore this email.
+
+Best regards,
+Smart Job Portal Team 
